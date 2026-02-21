@@ -1,269 +1,107 @@
 
 ---
 
-```html
-<div align="center">
-  <img src="https://expo.io/static/images/og-logo.png" width="120" alt="Expo Logo" />
-  <h1>🚀 Expo EAS → Google Play Store (Complete Beginner to Pro Guide)</h1>
-  <p><b>Build. Connect. Submit. Simple words. No confusion.</b></p>
-</div>
+# Expo EAS to Google Play Store: Production Guide
 
----
+This document outlines the automated pipeline for building and submitting Android applications. We utilize a **Google Service Account** to act as a bridge between Expo and the Google Play Console.
 
-# 📌 What Is Happening Here?
+## 1. Google Cloud Configuration
 
-You built an app using **Expo**.  
-Now you want to upload it to the **Google Play Store**.
+The Service Account is a non-human user that performs the upload on your behalf.
 
-To do that automatically, Expo needs:
-1. Permission  
-2. A secure key  
-3. Access to your Play Console  
+1. **Create Project**: Visit the [Google Cloud Console](https://console.cloud.google.com/). Create a new project named after your application.
+2. **Service Account**: Navigate to **IAM & Admin > Service Accounts**.
+* Create a service account (e.g., `eas-deploy-manager`).
+* Assign the **Editor** role.
 
-This guide explains everything in simple steps.
 
----
+3. **Generate JSON Key**:
+* Select the created account > **Keys** tab > **Add Key** > **Create new key**.
+* Select **JSON**. This downloads a private key file. **Store this securely; do not commit it to version control.**
 
-# 🧠 Big Idea (Understand in 30 Seconds)
 
-Think like this:
 
-- 🏢 Google Play Console = Your office  
-- 🤖 Service Account = Your digital employee  
-- 🔑 JSON Key = Employee ID card  
-- 🚀 EAS = The delivery truck  
+## 2. Play Console Authorization
 
-We will:
-1. Create the employee  
-2. Give them an ID card  
-3. Allow them inside your office  
-4. Tell Expo to use them  
+You must explicitly grant the Service Account permission to manage your store listings.
 
-Done.
+1. **Invite User**: In the [Google Play Console](https://play.google.com/console/), go to **Users and Permissions**.
+2. **Add Email**: Invite the email address of the Service Account you created in Step 1.
+3. **Permissions**: Grant **Admin** or **App Level** permissions (specifically "Create and edit apps" and "Manage store listings").
 
----
+## 3. Expo Integration
 
-# 🛠 STEP 1 — Create Your Digital Employee (Service Account)
+Link your private JSON key to your Expo project to enable automated signing and uploading.
 
-We create this inside  
-👉 https://console.cloud.google.com/
-
-### 1️⃣ Create New Project
-- Click **Select Project**
-- Click **New Project**
-- Name it: `My Mobile App`
-- Click **Create**
-
----
-
-### 2️⃣ Create Service Account
-
-- Search: **Service Accounts**
-- Click **+ Create Service Account**
-
-Fill details:
-
-Name:
-```
-
-eas-submission-manager
-
-````
-
-Click **Next**
-
-Give roles:
-- ✅ Service Account User
-- ✅ Project Editor
-
-Click **Done**
-
----
-
-### 3️⃣ Create Secret Key (Very Important 🔐)
-
-- Click your Service Account
-- Open **Keys** tab
-- Click **Add Key**
-- Choose **Create New Key**
-- Select **JSON**
-- Click **Create**
-
-📥 A file downloads.
-
-This file is your MASTER KEY.  
-Do NOT lose it.
-
----
-
-# 🤝 STEP 2 — Give Permission in Play Console
-
-Now your employee must enter your office.
-
-Go to:
-👉 https://play.google.com/console/
-
-### 1️⃣ Invite User
-
-- Open **Users and Permissions**
-- Click **Invite New Users**
-
-### 2️⃣ Paste Email
-
-Copy the Service Account email from Google Cloud  
-(example: `something@project-id.iam.gserviceaccount.com`)
-
-Paste it here.
-
----
-
-### 3️⃣ Give Permissions
-
-Under permissions:
-
-✅ Admin  
-OR  
-✅ Create & Edit Apps  
-
-Click **Invite User**
-
-Done.
-
-Handshake complete 🤝
-
----
-
-# ⚡ STEP 3 — Connect Expo to That Key
-
-Now we tell Expo to use that secret key.
-
-Open terminal in your project folder.
-
-Run:
+Open your terminal and execute:
 
 ```bash
 eas credentials
-````
 
-Follow options carefully:
-
-* Select → Android 🤖
-* Select → Production
-* Select → Google Service Account Key
-* Select → Upload a new Service Account Key JSON
-* Paste the file path of your downloaded JSON
-
-Example:
-
-```bash
-C:\Users\YourName\Downloads\key.json
 ```
 
-Connection complete.
+**Configuration Path:**
 
----
+* Select **Android**
+* Select **Production**
+* Select **Google Service Account Key**
+* Choose **Upload a new Service Account Key JSON**
+* Provide the path to the downloaded `.json` file.
 
-# 🚀 STEP 4 — Build & Submit
+## 4. Deployment Commands
 
-Now magic happens.
+Once configured, use the following commands to trigger the pipeline.
 
----
+### Full Automation (Build + Submit)
 
-## ✅ Build + Submit Automatically
+This builds the `.aab` on Expo servers and pushes it directly to the Play Store Internal Test track.
 
 ```bash
 eas build --platform android --auto-submit
+
 ```
 
-This will:
+### Manual Submission
 
-* Build app
-* Upload to Play Store
-* Submit for review
-
-All automatic.
-
----
-
-## ✅ Submit Already Built App
-
-If you already built:
+If you have an existing build and only need to upload:
 
 ```bash
 eas submit --platform android
+
 ```
 
 ---
 
-# 🔐 SECURITY RULES (VERY IMPORTANT)
+## Technical Requirements & Security
 
-❌ NEVER upload JSON key to GitHub
-Add this in `.gitignore`:
+### Package Identity
 
-```
-*.json
-```
-
----
-
-📦 Package Name must match Play Console
-
-Example:
-
-In `app.json`:
+Ensure your `app.json` (or `app.config.js`) contains a unique, matching package name.
 
 ```json
 "android": {
-  "package": "com.yourcompany.yourapp"
+  "package": "com.yourdomain.appname"
 }
+
 ```
 
-This must match Play Console exactly.
+### Security Best Practices
 
----
+Prevent credential leaks by updating your `.gitignore` immediately:
 
-💰 Google Developer Account
+```text
+# Ignore Google Service Account keys
+*.json
+!app.json
+!package.json
 
-You must pay:
-$25 one-time fee
-
-Without it → you cannot publish.
-
----
-
-# 🧩 Common Mistakes (Read This!)
-
-❌ Wrong package name
-❌ JSON key uploaded to GitHub
-❌ Service account not invited in Play Console
-❌ Using wrong Google account
-❌ Not selecting Production profile
-
-If submission fails → 90% time it's one of these.
-
----
-
-# 🏁 Final Checklist
-
-Before running build:
-
-* [ ] Service Account Created
-* [ ] JSON Key Downloaded
-* [ ] Service Account Invited in Play Console
-* [ ] Permissions Given
-* [ ] JSON Uploaded via `eas credentials`
-* [ ] Correct package name
-* [ ] Logged into correct Expo account
-
----
-
-<div align="center">
-<h2>🎉 You Are Now Play Store Ready</h2>
-<p>If this helped you, give your repo a ⭐</p>
-<p>Happy Building 🚀</p>
-</div>
 ```
 
----
+### Common Failure Points
 
+* **API Access**: Ensure the "Google Play Developer API" is enabled in your Google Cloud Project.
+* **Account Status**: Your Google Play Developer account must be fully verified and the $25 fee paid.
+* **Draft Status**: The app entry must be created in the Play Console before the first automated submission can succeed.
+
+---
 
