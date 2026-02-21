@@ -1,7 +1,3 @@
-Here is your **advanced-level but super simple (Grade 5 friendly)** professional README block.
-Clean structure. Clear flow. Production-ready. GitHub optimized.
-
-You can copy-paste directly into `README.md`.
 
 ---
 
